@@ -28,4 +28,4 @@
 
 ## Signaler une vulnérabilité
 
-Ouvre une [issue privée de sécurité](../../security/advisories/new) plutôt qu'une issue publique.
+Ouvre une [issue privée de sécurité](https://github.com/limack0/homelab-forge/security/advisories/new) plutôt qu'une issue publique.

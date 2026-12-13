@@ -1,0 +1,73 @@
+name: Release
+
+# Publie une version quand un tag vX.Y.Z est poussé :
+#   1. vérifie que le tag correspond à HL_VERSION et qu'une section existe dans CHANGELOG.md
+#   2. relance les tests
+#   3. construit l'archive + SHA256SUMS et crée la release GitHub
+#   4. installe la version publiée avec la commande en une ligne, comme un utilisateur
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Cohérence version / tag / changelog
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          CODE="v$(sed -n 's/^HL_VERSION="\(.*\)"/\1/p' homelab)"
+          [ "$TAG" = "$CODE" ] || { echo "::error::Le tag $TAG ne correspond pas à HL_VERSION ($CODE)"; exit 1; }
+          grep -q "^## ${TAG#v} " CHANGELOG.md || { echo "::error::Section '## ${TAG#v}' absente de CHANGELOG.md"; exit 1; }
+      - name: Tests
+        run: tests/cli.sh
+      - name: Archive et sommes de contrôle
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          mkdir dist
+          git archive --format=tar.gz --prefix="homelab-forge-$TAG/" -o "dist/homelab-forge-$TAG.tar.gz" "$TAG"
+          cp install.sh dist/install.sh
+          (cd dist && sha256sum homelab-forge-*.tar.gz install.sh > SHA256SUMS && cat SHA256SUMS)
+      - name: Notes de version (section du CHANGELOG)
+        run: |
+          V="${GITHUB_REF_NAME#v}"
+          awk -v v="$V" '$0 ~ "^## "v" " {on=1; next} /^## / {on=0} on' CHANGELOG.md > notes.md
+          {
+            echo
+            echo '---'
+            echo '**Installer ou mettre à jour :**'
+            echo '```bash'
+            echo 'curl -fsSL https://limack0.github.io/homelab-forge/install.sh | bash'
+            echo '# ou exactement cette version :'
+            echo "curl -fsSL https://limack0.github.io/homelab-forge/install.sh | bash -s -- --version ${GITHUB_REF_NAME}"
+            echo '```'
+            echo 'Déjà installé : `homelab self-update`. L’archive est vérifiée avec `SHA256SUMS` pendant l’installation.'
+          } >> notes.md
+          cat notes.md
+      - name: Création de la release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --title "homelab-forge $GITHUB_REF_NAME" --notes-file notes.md --verify-tag
+
+  verify:
+    needs: release
+    strategy:
+      matrix:
+        image: ["ubuntu:24.04", "debian:12"]
+    runs-on: ubuntu-latest
+    container: ${{ matrix.image }}
+    steps:
+      - name: Prérequis minimaux (curl seulement)
+        run: apt-get update -qq && apt-get install -y -qq curl ca-certificates
+      - name: Installation de la version publiée, puis désinstallation
+        run: |
+          curl -fsSL "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/${GITHUB_REF_NAME}/install.sh" \
+            | HOMELAB_FORGE_REPO="${GITHUB_REPOSITORY}" bash -s -- --version "${GITHUB_REF_NAME}"
+          homelab version | grep -q "${GITHUB_REF_NAME#v}"
+          homelab --yes --dry-run wizard 2>&1 | grep -q "Commandes équivalentes"
+          bash /opt/homelab-forge/install.sh --uninstall
+          ! command -v homelab

@@ -47,5 +47,27 @@ t "expose refuse sans tunnel" bash -c "! $HL expose paperless docs 2>&1 >/dev/nu
 t "backup --list" "$HL" backup --list
 t "notify sans canal → erreur claire" bash -c "$HL config set NOTIFY_TELEGRAM_TOKEN= && ! $HL notify test 2>&1 | grep -q envoyée"
 
+# ---- Assistant (mode texte, réponses sur stdin) ----
+WZ="$TMP/wz"
+t "wizard --yes --dry-run : plan par défaut" bash -c "HL_ROOT=$WZ $HL --yes --dry-run wizard 2>&1 | grep -q 'homelab --yes enable dozzle homepage portainer uptime-kuma' && [ ! -e $WZ/homelab.conf ]"
+t "wizard : réponses → commandes équivalentes" bash -c "printf '%s\n' srv1 Africa/Abidjan lan '-tailscale -nosleep' 0 '' 2 123:ABC 42 minimal '+gitea -dozzle' '' '' tout | HL_YES=0 HL_ROOT=$WZ $HL --dry-run wizard --text 2>&1 | tee $TMP/wz.out | grep -q -- '--hostname srv1 --tz Africa/Abidjan --bind lan --swap 0' && grep -q -- '--keep-sleep' $TMP/wz.out && grep -q 'enable gitea homepage portainer uptime-kuma' $TMP/wz.out && grep -q -- '--telegram-token \*\*\*' $TMP/wz.out && ! grep -q 123:ABC $TMP/wz.out"
+t "wizard : choix invalide redemandé" bash -c "printf '%s\n' h UTC nimporte local | HL_YES=0 HL_ROOT=$WZ $HL --dry-run wizard --text 2>&1 | grep -q 'Choix invalide'"
+t "wizard 'config' : écrit la conf + replay 600, sans service" bash -c "printf '%s\n' wzhost UTC local -tailscale 0 '' 1 perso aucun '' '' config o | HL_YES=0 HL_ROOT=$WZ $HL wizard --text >/dev/null 2>&1 && grep -q '^HL_HOSTNAME=wzhost' $WZ/homelab.conf && [ \"\$(stat -c %a $WZ/wizard-replay.sh)\" = 600 ] && [ -z \"\$(ls -A $WZ/services)\" ]"
+t "wizard reprend la conf existante" bash -c "HL_ROOT=$WZ $HL --yes --dry-run wizard 2>&1 | grep -q -- '--hostname wzhost'"
+tf "self-update refuse un dépôt git de travail" bash -c "[ -d $REPO/.git ] && $HL self-update"
+
+# ---- Installateur (archive locale vérifiée, mode utilisateur) ----
+V="v$("$HL" version | awk '{print $2}')"
+mkdir -p "$TMP/dist/homelab-forge-$V"
+# archive construite depuis l'arbre de travail, pour tester aussi les modifications non commitées
+tar -C "$REPO" --exclude=.git -cf - . | tar -C "$TMP/dist/homelab-forge-$V" -xf -
+( cd "$TMP/dist" && tar -czf "homelab-forge-$V.tar.gz" "homelab-forge-$V" && sha256sum "homelab-forge-$V.tar.gz" > SHA256SUMS )
+IH="$TMP/home"; mkdir -p "$IH"
+t "install --tarball --user (SHA-256 vérifié)" bash -c "HOME=$IH bash $REPO/install.sh --user --tarball $TMP/dist/homelab-forge-$V.tar.gz --sha256sums $TMP/dist/SHA256SUMS 2>&1 | grep -q 'Intégrité vérifiée' && $IH/.local/bin/homelab version | grep -q ${V#v}"
+t "install : réinstallation propre" bash -c "HOME=$IH bash $REPO/install.sh --user --tarball $TMP/dist/homelab-forge-$V.tar.gz --sha256sums $TMP/dist/SHA256SUMS >/dev/null 2>&1 && [ ! -e $IH/.local/share/homelab-forge.old ] && [ -x $IH/.local/share/homelab-forge/homelab ]"
+awk '{print "0000000000000000000000000000000000000000000000000000000000000000  " $2}' "$TMP/dist/SHA256SUMS" > "$TMP/bad.sums"
+tf "install refuse une archive altérée" bash -c "HOME=$IH bash $REPO/install.sh --user --tarball $TMP/dist/homelab-forge-$V.tar.gz --sha256sums $TMP/bad.sums"
+t "install --uninstall" bash -c "HOME=$IH bash $REPO/install.sh --user --uninstall >/dev/null && [ ! -e $IH/.local/share/homelab-forge ] && [ ! -L $IH/.local/bin/homelab ]"
+
 echo; echo "$pass réussis, $fail échoués"
 [ "$fail" -eq 0 ]

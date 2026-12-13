@@ -6,7 +6,7 @@ svc_dir() { echo "$HL_ROOT/services/$1"; }
 svc_exists() { [ -f "$(catalog_dir)/$1/service.conf" ] && [ -f "$(catalog_dir)/$1/compose.yml" ]; }
 svc_enabled() { [ -f "$(svc_dir "$1")/.enabled" ]; }
 catalog_names() { find "$(catalog_dir)" -mindepth 2 -maxdepth 2 -name service.conf -printf '%h\n' | xargs -n1 basename | sort; }
-enabled_names() { [ -d "$HL_ROOT/services" ] || return 0; find "$HL_ROOT/services" -mindepth 2 -maxdepth 2 -name .enabled -printf '%h\n' 2>/dev/null | xargs -r -n1 basename | grep -E '^[a-z0-9-]+$' | while read -r n; do svc_exists "$n" && echo "$n"; done | sort; }
+enabled_names() { [ -d "$HL_ROOT/services" ] || return 0; find "$HL_ROOT/services" -mindepth 2 -maxdepth 2 -name .enabled -printf '%h\n' 2>/dev/null | xargs -r -n1 basename | grep -E '^[a-z0-9-]+$' | while read -r n; do svc_exists "$n" && echo "$n"; done | sort; return 0; }
 
 # Charge les métadonnées d'un service dans des variables M_*.
 # shellcheck disable=SC2034  # variables M_* consommées par les autres modules
