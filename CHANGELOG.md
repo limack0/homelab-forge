@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.1 — 2026-12-13
+
+- Correctif : le catalogue (`list`, `info`, `wizard`…) plantait quand la variable `USER` n'est pas définie (conteneurs Docker, certains services systemd) à cause d'une note du service `ttyd`. Détecté par la vérification automatique de la release 1.1.0.
+- Test de non-régression : catalogue et assistant exécutés sans `USER`.
+
 ## 1.1.0 — 2026-12-13
 
 ### Assistant plein écran

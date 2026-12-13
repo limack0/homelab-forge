@@ -20,6 +20,7 @@ t "config get" bash -c "[ \"\$($HL config get HL_BIND_IP)\" = 127.0.0.1 ]"
 t "config set" bash -c "$HL config set BACKUP_RETENTION_DAYS=30 && [ \"\$($HL config get BACKUP_RETENTION_DAYS)\" = 30 ]"
 t "config show masque les jetons" bash -c "$HL config set NOTIFY_TELEGRAM_TOKEN=supersecret && ! $HL config show | grep -q supersecret"
 t "list" bash -c "$HL list | grep -q paperless"
+t "catalogue lisible sans \$USER (conteneurs, cron)" bash -c "env -u USER $HL list >/dev/null && env -u USER HL_ROOT=$TMP/nouser $HL --yes --dry-run wizard 2>&1 | grep -q 'Commandes équivalentes'"
 t "list --category" bash -c "$HL list --category arr | grep -q sonarr && ! $HL list --category arr | grep -q paperless"
 t "info" bash -c "$HL info immich | grep -q UPLOAD_DIR"
 tf "service inconnu" "$HL" enable nexiste-pas --no-start
