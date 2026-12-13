@@ -53,6 +53,7 @@ resolve_bind_ip() {
 cmd_init() {
   local profile="" bind="" tz="" domain="" hostname_="" swap="" ssh_port="" force=0
   local hardening="" tailscale="" ts_key="" tg_token="" tg_chat="" ntfy="" discord="" email=""
+  local unattended=1 nosleep=1 ts_ssh=0 retention=7 bremote=""
   while [ $# -gt 0 ]; do
     case "$1" in
       --non-interactive|--defaults) HL_YES=1 ;;
@@ -71,6 +72,11 @@ cmd_init() {
       --ntfy) ntfy="$2"; shift ;;
       --discord) discord="$2"; shift ;;
       --acme-email) email="$2"; shift ;;
+      --no-unattended) unattended=0 ;;
+      --keep-sleep) nosleep=0 ;;
+      --tailscale-ssh) ts_ssh=1 ;;
+      --backup-retention) retention="$2"; shift ;;
+      --backup-remote) bremote="$2"; shift ;;
       --force) force=1 ;;
       *) die "init : option inconnue $1" ;;
     esac
@@ -132,13 +138,13 @@ CONF
   conf_set BOOT_HARDENING "$hardening"
   conf_set BOOT_SSH_HARDENING "$hardening"
   conf_set SSH_PORT "$ssh_port"
-  conf_set BOOT_UNATTENDED 1
+  conf_set BOOT_UNATTENDED "$unattended"
   conf_set BOOT_SWAP_SIZE "$swap"
-  conf_set BOOT_DISABLE_SLEEP 1
+  conf_set BOOT_DISABLE_SLEEP "$nosleep"
   conf_set BOOT_DOCKER 1
   conf_set BOOT_TAILSCALE "$tailscale"
   conf_set TAILSCALE_AUTHKEY "$ts_key"
-  conf_set TAILSCALE_SSH 0
+  conf_set TAILSCALE_SSH "$ts_ssh"
   # Notifications
   conf_set NOTIFY_TELEGRAM_TOKEN "$tg_token"
   conf_set NOTIFY_TELEGRAM_CHAT_ID "$tg_chat"
@@ -146,8 +152,8 @@ CONF
   conf_set NOTIFY_DISCORD_WEBHOOK "$discord"
   # Sauvegardes
   conf_set BACKUP_DIR "$HL_ROOT/backups"
-  conf_set BACKUP_RETENTION_DAYS 7
-  conf_set BACKUP_REMOTE ""
+  conf_set BACKUP_RETENTION_DAYS "$retention"
+  conf_set BACKUP_REMOTE "$bremote"
   conf_set BACKUP_STOP_CONTAINERS 0
   # Cloudflare
   conf_set CF_TUNNEL_NAME "homelab-$hostname_"

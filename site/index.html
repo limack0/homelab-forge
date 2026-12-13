@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>homelab-forge — ton homelab complet en une commande</title>
+<meta name="description" content="CLI Bash libre (MIT) qui transforme une machine Linux vierge en homelab durci : Docker, Tailscale, {{NSERVICES}} services, sauvegardes, monitoring, Cloudflare Tunnel. Assistant plein écran inclus.">
+<meta property="og:title" content="homelab-forge">
+<meta property="og:description" content="Ton homelab complet en une commande : bootstrap durci, {{NSERVICES}} services, sauvegardes, monitoring.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2310b981'/%3E%3Cpath d='M8 21V13l8-5 8 5v8' fill='none' stroke='%23062e22' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="vendor/asciinema-player/asciinema-player.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap nav">
+    <a class="brand" href="#"><span class="logo" aria-hidden="true"></span>homelab-forge</a>
+    <nav>
+      <a href="#demo">Démo</a>
+      <a href="#installer">Installer</a>
+      <a href="#services">Services</a>
+      <a href="#docs">Docs</a>
+      <a class="gh" href="https://github.com/limack0/homelab-forge">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="hero wrap">
+  <p class="eyebrow">v{{VERSION}} · Licence MIT · Bash pur, aucune dépendance</p>
+  <h1>Ton homelab complet,<br>en une commande.</h1>
+  <p class="lead">De la machine Linux vierge aux services en ligne : durcissement, Docker, VPN Tailscale, {{NSERVICES}} services prêts à l'emploi, sauvegardes, monitoring et publication sur Internet via Cloudflare Tunnel. Avec un assistant plein écran, ou entièrement en ligne de commande.</p>
+  <div class="install" role="group" aria-label="Commande d'installation">
+    <code id="oneliner">curl -fsSL https://limack0.github.io/homelab-forge/install.sh | bash</code>
+    <button class="copy" data-copy="oneliner" type="button">Copier</button>
+  </div>
+  <p class="then">puis <code>homelab wizard</code> — et c'est tout.</p>
+</section>
+
+<section id="demo" class="wrap">
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-cast="casts/wizard.cast" data-poster="npt:0:34">Assistant <code>homelab wizard</code></button>
+    <button role="tab" aria-selected="false" data-cast="casts/cli-tour.cast" data-poster="npt:0:41">Ligne de commande</button>
+  </div>
+  <div id="player" class="player"></div>
+  <p class="caption">Enregistrements réels (asciinema), pas des montages : mets en pause, reviens en arrière, sélectionne et copie le texte.</p>
+</section>
+
+<section class="wrap">
+  <h2>Ce que ça fait pour toi</h2>
+  <div class="grid">
+    <article><h3>Sûr par défaut</h3><p>Chaque interface d'administration est liée à ton IP Tailscale, à ton LAN ou à 127.0.0.1 — jamais à <code>0.0.0.0</code> par accident (Docker contourne ufw).</p></article>
+    <article><h3>Machine prête</h3><p><code>homelab bootstrap</code> : paquets, swap, anti-veille, mises à jour auto, Docker, Tailscale, ufw, fail2ban, SSH par clé. Idempotent, chaque étape séparable.</p></article>
+    <article><h3>{{NSERVICES}} services</h3><p>Nextcloud, Immich, Jellyfin, Vaultwarden, Paperless, Grafana, n8n… Secrets générés, ports sans collision, tableau de bord Homepage auto-généré.</p></article>
+    <article><h3>Sauvegardes cohérentes</h3><p>Dump PostgreSQL à chaud + archive des données, rétention, copie rsync distante, restauration en une commande.</p></article>
+    <article><h3>Rapports quotidiens</h3><p><code>homelab doctor</code> vérifie disques, RAM, conteneurs, pare-feu et sauvegardes, puis t'envoie le bilan sur Telegram, ntfy ou Discord.</p></article>
+    <article><h3>Publier sans ouvrir de port</h3><p><code>homelab expose nextcloud cloud</code> via Cloudflare Tunnel, ou HTTPS privé sur le tailnet avec <code>homelab ts-serve</code>. Multi-machines inclus.</p></article>
+  </div>
+</section>
+
+<section id="installer" class="wrap">
+  <h2>Installer</h2>
+  <div class="cols">
+    <div>
+      <h3>En une ligne</h3>
+<pre><code><span class="c"># dernière version publiée, vérifiée par SHA-256</span>
+curl -fsSL https://limack0.github.io/homelab-forge/install.sh | bash
+
+<span class="c"># une version précise</span>
+curl -fsSL https://limack0.github.io/homelab-forge/install.sh | bash -s -- --version v{{VERSION}}
+
+<span class="c"># sans sudo (dans ~/.local)</span>
+curl -fsSL https://limack0.github.io/homelab-forge/install.sh | bash -s -- --user</code></pre>
+      <p>L'installateur télécharge l'archive de la <a href="https://github.com/limack0/homelab-forge/releases">release GitHub</a>, vérifie sa somme SHA-256 puis remplace l'ancienne version d'un bloc. Tout le script est dans une fonction : un téléchargement coupé n'exécute rien.</p>
+      <h3>Préférer lire avant d'exécuter ?</h3>
+<pre><code>curl -fsSLO https://limack0.github.io/homelab-forge/install.sh
+less install.sh && bash install.sh</code></pre>
+    </div>
+    <div>
+      <h3>Options</h3>
+      <table class="opts">
+        <tr><td><code>--version vX.Y.Z</code></td><td>Version précise (défaut : la dernière)</td></tr>
+        <tr><td><code>--edge</code></td><td>Branche <code>main</code> via git</td></tr>
+        <tr><td><code>--user</code></td><td>Sans sudo : <code>~/.local/share</code> + <code>~/.local/bin</code></td></tr>
+        <tr><td><code>--dir</code>, <code>--bin-dir</code></td><td>Emplacements personnalisés</td></tr>
+        <tr><td><code>--uninstall</code></td><td>Retire l'outil (jamais tes données)</td></tr>
+      </table>
+      <h3>Mettre à jour</h3>
+<pre><code>homelab self-update                   <span class="c"># dernière version</span>
+homelab self-update --version v1.0.0  <span class="c"># retour arrière</span></code></pre>
+    </div>
+  </div>
+</section>
+
+<section class="wrap">
+  <h2>Démarrer</h2>
+  <div class="cols">
+    <div>
+      <h3>Avec l'assistant</h3>
+      <p>Une douzaine d'écrans : nom, fuseau, liaison réseau, durcissement, notifications, profil, puis une case à cocher par service et la maintenance. Le récapitulatif affiche les <strong>commandes équivalentes</strong>, enregistrées dans <code>wizard-replay.sh</code> pour refaire la même machine.</p>
+<pre><code>homelab wizard            <span class="c"># whiptail ou dialog</span>
+homelab wizard --text     <span class="c"># questions simples, sans interface plein écran</span>
+homelab --dry-run wizard  <span class="c"># montrer le plan sans rien exécuter</span></code></pre>
+    </div>
+    <div>
+      <h3>Tout en ligne de commande</h3>
+<pre><code>homelab init                <span class="c"># configuration</span>
+homelab bootstrap           <span class="c"># prépare la machine</span>
+homelab profile minimal     <span class="c"># ou : homelab enable vaultwarden immich</span>
+homelab status
+
+<span class="c"># ou d'un coup, sans question :</span>
+homelab --yes setup --bind tailscale --profile full \
+  --tz Europe/Paris --tailscale-authkey tskey-auth-xxxx</code></pre>
+    </div>
+  </div>
+</section>
+
+<section id="services" class="wrap">
+  <h2>{{NSERVICES}} services, {{NPROFILES}} profils</h2>
+  <p>Chaque service est un projet Docker Compose indépendant : <code>homelab enable &lt;nom&gt; [--port N] [--set CLE=valeur]</code>.</p>
+  <h3>Profils</h3>
+  <!--PROFILES-->
+  <h3>Catalogue</h3>
+  <input id="filter" type="search" placeholder="Filtrer : nom, catégorie, description…" aria-label="Filtrer les services">
+  <!--SERVICES-->
+</section>
+
+<section id="docs" class="wrap">
+  <h2>Documentation</h2>
+  <div class="grid docs">
+    <!--DOCS-->
+  </div>
+</section>
+
+<section class="wrap en" lang="en">
+  <h2>In English</h2>
+  <p><strong>homelab-forge</strong> is a dependency-free Bash CLI that turns a fresh Linux box into a hardened, Docker-based homelab: host bootstrap (packages, swap, no-sleep, unattended upgrades, Docker, Tailscale, ufw, fail2ban, SSH hardening), {{NSERVICES}} ready-made services, profiles, generated secrets, Homepage dashboard, Prometheus/Grafana across nodes, PostgreSQL-aware backups, Telegram/ntfy/Discord reports, Cloudflare Tunnel and <code>tailscale serve</code>. A full-screen wizard (<code>homelab wizard</code>) prints the equivalent CLI commands. Admin UIs bind to your Tailscale IP by default, never <code>0.0.0.0</code>. The interface is in French; English contributions are welcome.</p>
+</section>
+</main>
+
+<footer class="wrap foot">
+  <p>homelab-forge v{{VERSION}} · <a href="https://github.com/limack0/homelab-forge/blob/main/LICENSE">MIT</a> · <a href="https://github.com/limack0/homelab-forge/releases">Versions</a> · <a href="https://github.com/limack0/homelab-forge/issues">Signaler un problème</a> · lecteur <a href="https://github.com/asciinema/asciinema-player">asciinema-player</a> (Apache-2.0)</p>
+</footer>
+
+<script src="vendor/asciinema-player/asciinema-player.min.js"></script>
+<script>
+(function () {
+  var el = document.getElementById('player'), current;
+  function load(src, poster) {
+    if (current && current.dispose) current.dispose();
+    el.innerHTML = '';
+    current = AsciinemaPlayer.create(src, el, {
+      cols: 100, rows: 30, idleTimeLimit: 1.5, fit: 'width', theme: 'monokai', poster: poster || 'npt:0:4'
+    });
+  }
+  var tabs = document.querySelectorAll('.tabs [role=tab]');
+  tabs.forEach(function (t) {
+    t.addEventListener('click', function () {
+      tabs.forEach(function (o) { o.setAttribute('aria-selected', o === t ? 'true' : 'false'); });
+      load(t.dataset.cast, t.dataset.poster);
+    });
+  });
+  load(tabs[0].dataset.cast, tabs[0].dataset.poster);
+
+  document.querySelectorAll('button.copy').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var txt = document.getElementById(b.dataset.copy).textContent;
+      navigator.clipboard.writeText(txt).then(function () {
+        b.textContent = 'Copié ✓'; setTimeout(function () { b.textContent = 'Copier'; }, 1600);
+      });
+    });
+  });
+
+  var f = document.getElementById('filter');
+  if (f) f.addEventListener('input', function () {
+    var q = f.value.toLowerCase();
+    document.querySelectorAll('#catalog tbody tr').forEach(function (r) {
+      r.hidden = q !== '' && r.textContent.toLowerCase().indexOf(q) === -1;
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,11 +1,19 @@
 # homelab-forge
 
+[![CI](https://github.com/limack0/homelab-forge/actions/workflows/ci.yml/badge.svg)](https://github.com/limack0/homelab-forge/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/limack0/homelab-forge?label=version)](https://github.com/limack0/homelab-forge/releases/latest)
+[![Licence MIT](https://img.shields.io/badge/licence-MIT-green)](LICENSE)
+
 **Monte un homelab complet en ligne de commande** — de la machine vierge aux services en ligne : durcissement, Docker, VPN Tailscale, 47 services prêts à l'emploi, monitoring, sauvegardes, notifications, exposition publique via Cloudflare Tunnel et multi-machines.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/limack0/homelab-forge/main/install.sh | bash
-homelab setup
+curl -fsSL https://limack0.github.io/homelab-forge/install.sh | bash
+homelab wizard
 ```
+
+🌐 **Site, démos interactives et documentation : https://limack0.github.io/homelab-forge**
+
+![Démo : homelab wizard](docs/assets/wizard.gif)
 
 *English summary at the bottom.*
 
@@ -31,10 +39,20 @@ Monter un homelab, c'est cent petites décisions répétées à chaque machine :
 ## Démarrage rapide
 
 ```bash
-# 1. Installer l'outil (dans /opt/homelab-forge, commande `homelab`)
-curl -fsSL https://raw.githubusercontent.com/limack0/homelab-forge/main/install.sh | bash
+# 1. Installer l'outil : dernière version publiée, archive vérifiée par SHA-256
+curl -fsSL https://limack0.github.io/homelab-forge/install.sh | bash
+#    (sans sudo : … | bash -s -- --user   ·   version précise : … | bash -s -- --version v1.1.0)
 
-# 2. Configurer (assistant interactif)
+# 2a. Assistant plein écran : questions + cases à cocher, puis installe tout
+homelab wizard
+```
+
+L'assistant affiche à la fin les **commandes équivalentes** et les enregistre dans `wizard-replay.sh`. Détails : [docs/WIZARD.md](docs/WIZARD.md). Options d'installation, vérification manuelle, machines hors ligne : [docs/INSTALL.md](docs/INSTALL.md).
+
+Ou étape par étape, en ligne de commande :
+
+```bash
+# 2b. Configurer
 homelab init
 
 # 3. Préparer la machine : paquets, fuseau, swap, anti-veille, MAJ auto, Docker, Tailscale, ufw, fail2ban, SSH
@@ -45,6 +63,8 @@ homelab profile minimal            # Portainer, Homepage, Uptime Kuma, Dozzle
 homelab enable vaultwarden immich  # ou à la carte
 homelab status
 ```
+
+![Démo : la ligne de commande](docs/assets/cli-tour.gif)
 
 Tout en une fois, sans questions :
 
@@ -57,7 +77,8 @@ homelab --yes setup --bind tailscale --profile full --tz Europe/Paris \
 
 | Commande | Rôle |
 |---|---|
-| `homelab init` | Assistant de configuration → `homelab.conf` (toutes les options aussi en drapeaux) |
+| `homelab wizard [--text]` | Assistant plein écran (whiptail/dialog, ou texte) : configuration, préparation, services, maintenance |
+| `homelab init` | Configuration par questions → `homelab.conf` (toutes les options aussi en drapeaux) |
 | `homelab bootstrap [--only a,b] [--skip a,b] [--list]` | Prépare l'hôte, étapes idempotentes |
 | `homelab setup` | `init` + `bootstrap` + profil |
 | `homelab list [--enabled] [--category media]` | Catalogue des services |
@@ -80,6 +101,7 @@ homelab --yes setup --bind tailscale --profile full --tz Europe/Paris \
 | `homelab node join` / `node add <nom> <ip>` | Multi-machines (Prometheus + Portainer) |
 | `homelab homepage` | Régénère le tableau de bord |
 | `homelab config show\|get\|set\|edit` | Configuration |
+| `homelab self-update [--version vX.Y.Z\|--edge]` | Met à jour l'outil (archive vérifiée par SHA-256) |
 
 Options globales : `--root DIR` (défaut `/srv/homelab`), `--dry-run` (n'exécute rien, montre tout), `--yes`, `--verbose`.
 
@@ -148,6 +170,8 @@ Chaque service est un projet Docker Compose indépendant (`hl-<service>`), tous 
 
 ## Documentation
 
+- [Installation, mises à jour, versions](docs/INSTALL.md)
+- [L'assistant `homelab wizard`](docs/WIZARD.md)
 - [Architecture et choix de conception](docs/ARCHITECTURE.md)
 - [Personnalisation (overrides, GPU, chemins, disques)](docs/CUSTOMIZE.md)
 - [Sécurité](docs/SECURITY.md)
@@ -157,8 +181,8 @@ Chaque service est un projet Docker Compose indépendant (`hl-<service>`), tous 
 ## Désinstaller
 
 ```bash
-homelab down                             # arrête tout
-sudo rm -rf /opt/homelab-forge /usr/local/bin/homelab
+homelab down                             # arrête tout (facultatif)
+curl -fsSL https://limack0.github.io/homelab-forge/install.sh | bash -s -- --uninstall
 # tes données restent dans /srv/homelab tant que tu ne les supprimes pas
 ```
 
@@ -166,7 +190,7 @@ sudo rm -rf /opt/homelab-forge /usr/local/bin/homelab
 
 ## English summary
 
-`homelab-forge` is a dependency-free Bash CLI that turns a fresh Linux box into a hardened, Docker-based homelab: `homelab bootstrap` (packages, swap, no-sleep, unattended upgrades, Docker, Tailscale, ufw, fail2ban, SSH hardening), 47 ready-made services (`homelab enable immich`), profiles, auto-generated secrets, Homepage dashboard, Prometheus/Grafana monitoring across nodes, PostgreSQL-aware backups and restore, Telegram/ntfy/Discord reports, and public exposure through Cloudflare Tunnel or private HTTPS through `tailscale serve`. Admin UIs are bound to your Tailscale IP by default, never `0.0.0.0`. The CLI and docs are in French; contributions with English translations are welcome.
+`homelab-forge` is a dependency-free Bash CLI that turns a fresh Linux box into a hardened, Docker-based homelab: `homelab bootstrap` (packages, swap, no-sleep, unattended upgrades, Docker, Tailscale, ufw, fail2ban, SSH hardening), 47 ready-made services (`homelab enable immich`), profiles, auto-generated secrets, Homepage dashboard, Prometheus/Grafana monitoring across nodes, PostgreSQL-aware backups and restore, Telegram/ntfy/Discord reports, and public exposure through Cloudflare Tunnel or private HTTPS through `tailscale serve`. Install with `curl -fsSL https://limack0.github.io/homelab-forge/install.sh | bash` (SHA-256-verified release), then run the full-screen `homelab wizard`, which prints the equivalent CLI commands. Website with interactive demos: https://limack0.github.io/homelab-forge. Admin UIs are bound to your Tailscale IP by default, never `0.0.0.0`. The CLI and docs are in French; contributions with English translations are welcome.
 
 ## Licence
 

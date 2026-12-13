@@ -13,7 +13,7 @@ jobs:
       - name: ShellCheck
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck
-          shellcheck -x -S warning homelab install.sh lib/*.sh tests/*.sh scripts/*.sh services/*/hook.sh
+          shellcheck -x -S warning homelab install.sh lib/*.sh tests/*.sh scripts/*.sh scripts/demo/*.sh services/*/hook.sh
       - name: docs/SERVICES.md à jour
         run: |
           scripts/gen-services-doc.sh
@@ -27,6 +27,17 @@ jobs:
         run: tests/cli.sh
       - name: Validation du catalogue (docker compose config)
         run: tests/validate-services.sh
+
+  site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Génération du site (comme GitHub Pages)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq pandoc
+          scripts/gen-site.sh /tmp/site
+          test -s /tmp/site/install.sh && test -s /tmp/site/docs/assistant.html
+          ! grep -rl '{{' /tmp/site --include=*.html
 
   bootstrap:
     runs-on: ubuntu-latest

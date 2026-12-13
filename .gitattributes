@@ -1,0 +1,4 @@
+.github export-ignore
+site export-ignore
+docs/assets export-ignore
+scripts/demo export-ignore

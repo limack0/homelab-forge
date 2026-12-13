@@ -3,7 +3,7 @@
 # https://github.com/limack0/homelab-forge  —  Licence MIT
 set -Eeuo pipefail
 
-HL_VERSION="1.0.0"
+HL_VERSION="1.1.0"
 
 # Résout le dossier du dépôt même via un lien symbolique (/usr/local/bin/homelab).
 _src="${BASH_SOURCE[0]}"
@@ -17,7 +17,7 @@ export HL_REPO HL_VERSION
 
 # shellcheck source=lib/common.sh
 source "$HL_REPO/lib/common.sh"
-for _lib in config bootstrap services backup notify expose nodes doctor homepage; do
+for _lib in config bootstrap services backup notify expose nodes doctor homepage wizard; do
   # shellcheck disable=SC1090
   source "$HL_REPO/lib/$_lib.sh"
 done
@@ -29,6 +29,7 @@ ${C_BOLD}homelab${C_RESET} v$HL_VERSION — ton homelab en une commande
 ${C_BOLD}Usage :${C_RESET} homelab [options globales] <commande> [arguments]
 
 ${C_BOLD}Mise en place${C_RESET}
+  wizard               Assistant plein écran : questions + cases à cocher, puis installe tout
   init                 Assistant de configuration (crée homelab.conf)
   bootstrap            Prépare la machine : paquets, durcissement, Docker, Tailscale…
   setup                init + bootstrap + profil, en une seule fois
@@ -63,6 +64,7 @@ ${C_BOLD}Réseau & multi-machines${C_RESET}
 ${C_BOLD}Divers${C_RESET}
   homepage             Régénère le tableau de bord Homepage
   config [show|edit|get K|set K=V]
+  self-update          Met à jour homelab-forge (--version vX.Y.Z, --edge pour la branche main)
   version | help
 
 ${C_BOLD}Options globales${C_RESET}
@@ -71,6 +73,21 @@ ${C_BOLD}Options globales${C_RESET}
   -y, --yes            Répond oui à toutes les confirmations
   -v, --verbose        Mode verbeux
 EOF
+}
+
+cmd_self_update() {
+  local inst="$HL_REPO/install.sh"
+  [ -f "$inst" ] || die "install.sh introuvable dans $HL_REPO"
+  if [ -d "$HL_REPO/.git" ] && [ "$HL_REPO" != /opt/homelab-forge ] && [[ " $* " != *" --force "* ]]; then
+    die "$HL_REPO est un dépôt git de travail : mets-le à jour avec 'git pull' (ou --force pour le remplacer)."
+  fi
+  local a args=(); for a in "$@"; do [ "$a" = --force ] || args+=("$a"); done
+  set -- "${args[@]}"
+  [ -d "$HL_REPO/.git" ] && [[ " $* " != *" --edge "* ]] && \
+    info "Installation git détectée : passage aux versions publiées (ajoute --edge pour rester sur main)."
+  is_dry && { run bash "$inst" --dir "$HL_REPO" "$@"; return; }
+  # exec : le script courant peut être remplacé sans risque pendant la mise à jour
+  exec bash "$inst" --dir "$HL_REPO" "$@"
 }
 
 main() {
@@ -94,6 +111,8 @@ main() {
     help|-h|--help) usage ;;
     version|--version) echo "homelab-forge $HL_VERSION" ;;
     init) cmd_init "$@" ;;
+    wizard|tui) cmd_wizard "$@" ;;
+    self-update) cmd_self_update "$@" ;;
     bootstrap) if [[ " $* " == *" --list "* ]]; then load_config_soft; else load_config; fi; cmd_bootstrap "$@" ;;
     setup) cmd_setup "$@" ;;
     config) cmd_config "$@" ;;
