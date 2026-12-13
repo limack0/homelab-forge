@@ -1,0 +1,20 @@
+# Généré pour homelab-forge — ne modifie pas ici : crée compose.override.yml dans le dossier du service.
+services:
+  minio:
+    image: minio/minio:latest
+    container_name: hl-minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    ports:
+      - "${HL_BIND_IP}:${HL_PORT}:9001"
+      - "${HL_BIND_IP}:${MINIO_API_PORT}:9000"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+    volumes:
+      - ${HL_DATA}:/data
+
+networks:
+  default:
+    name: ${HL_NETWORK}
+    external: true

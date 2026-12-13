@@ -1,0 +1,3 @@
+# Machine secondaire : uniquement les agents (à piloter depuis la machine principale)
+node-exporter
+portainer-agent

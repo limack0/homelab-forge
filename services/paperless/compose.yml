@@ -1,0 +1,49 @@
+# Généré pour homelab-forge — ne modifie pas ici : crée compose.override.yml dans le dossier du service.
+services:
+  paperless:
+    image: ghcr.io/paperless-ngx/paperless-ngx:latest
+    container_name: hl-paperless
+    restart: unless-stopped
+    depends_on: [paperless-db, paperless-redis]
+    ports:
+      - "${HL_BIND_IP}:${HL_PORT}:8000"
+    environment:
+      PAPERLESS_REDIS: redis://hl-paperless-redis:6379
+      PAPERLESS_DBHOST: hl-paperless-db
+      PAPERLESS_DBPASS: ${PAPERLESS_DB_PASSWORD}
+      PAPERLESS_SECRET_KEY: ${PAPERLESS_SECRET_KEY}
+      PAPERLESS_ADMIN_USER: ${PAPERLESS_ADMIN_USER}
+      PAPERLESS_ADMIN_PASSWORD: ${PAPERLESS_ADMIN_PASSWORD}
+      PAPERLESS_OCR_LANGUAGE: ${PAPERLESS_OCR_LANGUAGE}
+      PAPERLESS_URL: ${PAPERLESS_URL}
+      PAPERLESS_TIME_ZONE: ${TZ}
+      USERMAP_UID: ${PUID}
+      USERMAP_GID: ${PGID}
+    volumes:
+      - ${HL_DATA}/data:/usr/src/paperless/data
+      - ${HL_DATA}/media:/usr/src/paperless/media
+      - ${HL_DATA}/export:/usr/src/paperless/export
+      - ${HL_DATA}/consume:/usr/src/paperless/consume
+
+  paperless-db:
+    image: postgres:16-alpine
+    container_name: hl-paperless-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: paperless
+      POSTGRES_USER: paperless
+      POSTGRES_PASSWORD: ${PAPERLESS_DB_PASSWORD}
+    volumes:
+      - ${HL_DATA}/db:/var/lib/postgresql/data
+
+  paperless-redis:
+    image: redis:7-alpine
+    container_name: hl-paperless-redis
+    restart: unless-stopped
+    volumes:
+      - ${HL_DATA}/redis:/data
+
+networks:
+  default:
+    name: ${HL_NETWORK}
+    external: true

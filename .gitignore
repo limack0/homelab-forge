@@ -1,0 +1,6 @@
+# Données locales éventuelles si HL_ROOT pointe dans le dépôt
+/srv/
+*.env
+!services/**/files/**
+.trash/
+*.tar.gz

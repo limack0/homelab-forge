@@ -1,0 +1,3 @@
+# Rempli par `homelab tunnel setup`
+ingress:
+  - service: http_status:404

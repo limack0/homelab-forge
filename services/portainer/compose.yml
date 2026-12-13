@@ -1,0 +1,16 @@
+# Généré pour homelab-forge — ne modifie pas ici : crée compose.override.yml dans le dossier du service.
+services:
+  portainer:
+    image: portainer/portainer-ce:lts
+    container_name: hl-portainer
+    restart: unless-stopped
+    ports:
+      - "${HL_BIND_IP}:${HL_PORT}:9000"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ${HL_DATA}:/data
+
+networks:
+  default:
+    name: ${HL_NETWORK}
+    external: true

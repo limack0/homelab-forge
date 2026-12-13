@@ -1,0 +1,8 @@
+# Observabilité complète : métriques machine + conteneurs, tableaux de bord, disponibilité, alertes de mises à jour
+prometheus
+node-exporter
+cadvisor
+grafana
+uptime-kuma
+dozzle
+diun

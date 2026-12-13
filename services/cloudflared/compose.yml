@@ -1,0 +1,19 @@
+# Généré pour homelab-forge — ne modifie pas ici : crée compose.override.yml dans le dossier du service.
+services:
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: hl-cloudflared
+    restart: unless-stopped
+    user: "${PUID}:${PGID}"
+    command: ["tunnel", "--no-autoupdate", "--config", "${CF_CONFIG_PATH}", "run"]
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN}
+    volumes:
+      - ./config.yml:/etc/cloudflared/config.yml:ro
+      - ./creds.json:/etc/cloudflared/creds.json:ro
+      - ./token.yml:/etc/cloudflared/token.yml:ro
+
+networks:
+  default:
+    name: ${HL_NETWORK}
+    external: true

@@ -1,0 +1,26 @@
+# Généré pour homelab-forge — ne modifie pas ici : crée compose.override.yml dans le dossier du service.
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:${N8N_VERSION}
+    container_name: hl-n8n
+    restart: unless-stopped
+    user: "${PUID}:${PGID}"
+    ports:
+      - "${HL_BIND_IP}:${HL_PORT}:5678"
+    environment:
+      GENERIC_TIMEZONE: ${TZ}
+      TZ: ${TZ}
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY}
+      N8N_SECURE_COOKIE: "false"
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      WEBHOOK_URL: ${N8N_PUBLIC_URL}
+      N8N_WEBHOOK_URL: ${N8N_PUBLIC_URL}
+      N8N_RUNNERS_ENABLED: "true"
+      HOME: /home/node
+    volumes:
+      - ${HL_DATA}:/home/node/.n8n
+
+networks:
+  default:
+    name: ${HL_NETWORK}
+    external: true

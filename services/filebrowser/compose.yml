@@ -1,0 +1,17 @@
+# Généré pour homelab-forge — ne modifie pas ici : crée compose.override.yml dans le dossier du service.
+services:
+  filebrowser:
+    image: sigoden/dufs:latest
+    container_name: hl-filebrowser
+    restart: unless-stopped
+    user: "${PUID}:${PGID}"
+    ports:
+      - "${HL_BIND_IP}:${HL_PORT}:5000"
+    command: ["/srv", "-A", "-a", "${FILES_USER}:${FILES_PASSWORD}@/:rw"]
+    volumes:
+      - ${FILES_DIR}:/srv
+
+networks:
+  default:
+    name: ${HL_NETWORK}
+    external: true

@@ -1,0 +1,22 @@
+# Généré pour homelab-forge — ne modifie pas ici : crée compose.override.yml dans le dossier du service.
+services:
+  grafana:
+    image: grafana/grafana:latest
+    container_name: hl-grafana
+    restart: unless-stopped
+    user: "${PUID}:${PGID}"
+    ports:
+      - "${HL_BIND_IP}:${HL_PORT}:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GF_ADMIN_USER}
+      GF_SECURITY_ADMIN_PASSWORD: ${GF_ADMIN_PASSWORD}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+    volumes:
+      - ${HL_DATA}:/var/lib/grafana
+      - ./provisioning:/etc/grafana/provisioning:ro
+
+networks:
+  default:
+    name: ${HL_NETWORK}
+    external: true

@@ -1,0 +1,18 @@
+# Généré pour homelab-forge — ne modifie pas ici : crée compose.override.yml dans le dossier du service.
+services:
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    container_name: hl-open-webui
+    restart: unless-stopped
+    ports:
+      - "${HL_BIND_IP}:${HL_PORT}:8080"
+    environment:
+      OLLAMA_BASE_URL: http://hl-ollama:11434
+      WEBUI_SECRET_KEY: ${WEBUI_SECRET_KEY}
+    volumes:
+      - ${HL_DATA}:/app/backend/data
+
+networks:
+  default:
+    name: ${HL_NETWORK}
+    external: true

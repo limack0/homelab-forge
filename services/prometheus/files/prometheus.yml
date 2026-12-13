@@ -1,0 +1,19 @@
+global:
+  scrape_interval: 30s
+  evaluation_interval: 30s
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  # Machines (locale + nœuds ajoutés avec `homelab node add`)
+  - job_name: node
+    file_sd_configs:
+      - files: ["/etc/prometheus/targets/*.json"]
+        refresh_interval: 30s
+
+  # Conteneurs (si le service cadvisor est activé)
+  - job_name: cadvisor
+    static_configs:
+      - targets: ["hl-cadvisor:8080"]

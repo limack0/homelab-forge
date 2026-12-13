@@ -1,0 +1,18 @@
+# Généré pour homelab-forge — ne modifie pas ici : crée compose.override.yml dans le dossier du service.
+services:
+  jellyfin:
+    image: jellyfin/jellyfin:latest
+    container_name: hl-jellyfin
+    restart: unless-stopped
+    user: "${PUID}:${PGID}"
+    ports:
+      - "${HL_BIND_IP}:${HL_PORT}:8096"
+    volumes:
+      - ${HL_DATA}/config:/config
+      - ${HL_DATA}/cache:/cache
+      - ${MEDIA_DIR}:/media:ro
+
+networks:
+  default:
+    name: ${HL_NETWORK}
+    external: true

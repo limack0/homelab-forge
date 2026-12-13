@@ -1,0 +1,17 @@
+# Généré pour homelab-forge — ne modifie pas ici : crée compose.override.yml dans le dossier du service.
+services:
+  navidrome:
+    image: deluan/navidrome:latest
+    container_name: hl-navidrome
+    restart: unless-stopped
+    user: "${PUID}:${PGID}"
+    ports:
+      - "${HL_BIND_IP}:${HL_PORT}:4533"
+    volumes:
+      - ${HL_DATA}:/data
+      - ${MUSIC_DIR}:/music:ro
+
+networks:
+  default:
+    name: ${HL_NETWORK}
+    external: true

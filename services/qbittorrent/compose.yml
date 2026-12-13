@@ -1,0 +1,24 @@
+# Généré pour homelab-forge — ne modifie pas ici : crée compose.override.yml dans le dossier du service.
+services:
+  qbittorrent:
+    image: lscr.io/linuxserver/qbittorrent:latest
+    container_name: hl-qbittorrent
+    restart: unless-stopped
+    ports:
+      - "${HL_BIND_IP}:${HL_PORT}:8080"
+      - "${TORRENT_PORT}:${TORRENT_PORT}"
+      - "${TORRENT_PORT}:${TORRENT_PORT}/udp"
+    environment:
+      PUID: ${PUID}
+      PGID: ${PGID}
+      TZ: ${TZ}
+      WEBUI_PORT: "8080"
+      TORRENTING_PORT: ${TORRENT_PORT}
+    volumes:
+      - ${HL_DATA}:/config
+      - ${DATA_DIR}:/data
+
+networks:
+  default:
+    name: ${HL_NETWORK}
+    external: true

@@ -1,0 +1,11 @@
+name: Nouveau service
+description: Proposer un service pour le catalogue
+labels: [service]
+body:
+  - type: input
+    attributes: { label: "Nom et site du projet" }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: "Pourquoi l'ajouter ?" }
+  - type: textarea
+    attributes: { label: "docker-compose officiel (lien ou extrait)" }

@@ -1,0 +1,19 @@
+# Généré pour homelab-forge — ne modifie pas ici : crée compose.override.yml dans le dossier du service.
+services:
+  adguard:
+    image: adguard/adguardhome:latest
+    container_name: hl-adguard
+    restart: unless-stopped
+    ports:
+      - "${HL_BIND_IP}:${HL_PORT}:80"
+      - "${HL_BIND_IP}:${ADGUARD_SETUP_PORT}:3000"
+      - "${HL_BIND_IP}:53:53/tcp"
+      - "${HL_BIND_IP}:53:53/udp"
+    volumes:
+      - ${HL_DATA}/work:/opt/adguardhome/work
+      - ${HL_DATA}/conf:/opt/adguardhome/conf
+
+networks:
+  default:
+    name: ${HL_NETWORK}
+    external: true

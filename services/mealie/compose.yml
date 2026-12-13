@@ -1,0 +1,21 @@
+# Généré pour homelab-forge — ne modifie pas ici : crée compose.override.yml dans le dossier du service.
+services:
+  mealie:
+    image: ghcr.io/mealie-recipes/mealie:latest
+    container_name: hl-mealie
+    restart: unless-stopped
+    ports:
+      - "${HL_BIND_IP}:${HL_PORT}:9000"
+    environment:
+      PUID: ${PUID}
+      PGID: ${PGID}
+      TZ: ${TZ}
+      BASE_URL: ${MEALIE_BASE_URL}
+      ALLOW_SIGNUP: "false"
+    volumes:
+      - ${HL_DATA}:/app/data
+
+networks:
+  default:
+    name: ${HL_NETWORK}
+    external: true

@@ -1,0 +1,126 @@
+#!/usr/bin/env bash
+# homelab — construit et pilote un homelab Docker en ligne de commande.
+# https://github.com/limack0/homelab-forge  —  Licence MIT
+set -Eeuo pipefail
+
+HL_VERSION="1.0.0"
+
+# Résout le dossier du dépôt même via un lien symbolique (/usr/local/bin/homelab).
+_src="${BASH_SOURCE[0]}"
+while [ -L "$_src" ]; do
+  _dir="$(cd -P "$(dirname "$_src")" && pwd)"
+  _src="$(readlink "$_src")"
+  [[ $_src != /* ]] && _src="$_dir/$_src"
+done
+HL_REPO="$(cd -P "$(dirname "$_src")" && pwd)"
+export HL_REPO HL_VERSION
+
+# shellcheck source=lib/common.sh
+source "$HL_REPO/lib/common.sh"
+for _lib in config bootstrap services backup notify expose nodes doctor homepage; do
+  # shellcheck disable=SC1090
+  source "$HL_REPO/lib/$_lib.sh"
+done
+
+usage() {
+  cat <<EOF
+${C_BOLD}homelab${C_RESET} v$HL_VERSION — ton homelab en une commande
+
+${C_BOLD}Usage :${C_RESET} homelab [options globales] <commande> [arguments]
+
+${C_BOLD}Mise en place${C_RESET}
+  init                 Assistant de configuration (crée homelab.conf)
+  bootstrap            Prépare la machine : paquets, durcissement, Docker, Tailscale…
+  setup                init + bootstrap + profil, en une seule fois
+
+${C_BOLD}Services${C_RESET}
+  list                 Catalogue des services (--enabled, --category <cat>)
+  info <service>       Détails d'un service
+  enable <svc...>      Active un ou plusieurs services (--port N, --set K=V, --no-start)
+  disable <svc...>     Désactive (--purge supprime aussi les données)
+  profile [nom]        Liste les profils ou active un profil (minimal, media, …)
+  up|down|restart      Démarre / arrête / redémarre (tous ou les services donnés)
+  status               État des services activés
+  logs <svc> [-f]      Journaux d'un service
+  update [svc...]      Met à jour les images et redémarre
+  secrets <svc>        Affiche les identifiants générés d'un service
+
+${C_BOLD}Exploitation${C_RESET}
+  backup [svc...]      Sauvegarde (--install-cron "0 3 * * *", --list)
+  restore <svc> <archive>  Restaure une sauvegarde
+  doctor               Diagnostic de santé (--notify, --install-cron "0 8 * * *")
+  notify <message>     Envoie une notification (Telegram / ntfy / Discord) ; "test" pour tester
+
+${C_BOLD}Réseau & multi-machines${C_RESET}
+  tunnel setup         Crée un tunnel Cloudflare (exposition publique sans ouvrir de port)
+  expose <svc> <fqdn>  Publie un service sur Internet via le tunnel
+  unexpose <fqdn>      Retire une publication
+  ts-serve <svc>       Publie un service en HTTPS sur le tailnet (tailscale serve)
+  node join            Sur une machine secondaire : installe les agents (métriques, Portainer)
+  node add <nom> <ip>  Sur la machine principale : ajoute un nœud au monitoring
+  node list|remove     Gère les nœuds
+
+${C_BOLD}Divers${C_RESET}
+  homepage             Régénère le tableau de bord Homepage
+  config [show|edit|get K|set K=V]
+  version | help
+
+${C_BOLD}Options globales${C_RESET}
+  -r, --root DIR       Dossier du homelab (défaut : \$HL_ROOT ou /srv/homelab)
+  -n, --dry-run        Affiche les actions sans les exécuter
+  -y, --yes            Répond oui à toutes les confirmations
+  -v, --verbose        Mode verbeux
+EOF
+}
+
+main() {
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      -r|--root) HL_ROOT="$2"; shift 2 ;;
+      --root=*) HL_ROOT="${1#*=}"; shift ;;
+      -n|--dry-run) HL_DRY_RUN=1; shift ;;
+      -y|--yes) HL_YES=1; shift ;;
+      -v|--verbose) HL_VERBOSE=1; shift ;;
+      -h|--help) usage; exit 0 ;;
+      --) shift; break ;;
+      -*) die "Option inconnue : $1 (voir homelab help)" ;;
+      *) break ;;
+    esac
+  done
+  export HL_ROOT HL_DRY_RUN HL_YES HL_VERBOSE
+
+  local cmd="${1:-help}"; shift || true
+  case "$cmd" in
+    help|-h|--help) usage ;;
+    version|--version) echo "homelab-forge $HL_VERSION" ;;
+    init) cmd_init "$@" ;;
+    bootstrap) if [[ " $* " == *" --list "* ]]; then load_config_soft; else load_config; fi; cmd_bootstrap "$@" ;;
+    setup) cmd_setup "$@" ;;
+    config) cmd_config "$@" ;;
+    list|ls) load_config_soft; cmd_list "$@" ;;
+    info) load_config_soft; cmd_info "$@" ;;
+    enable|add) load_config; cmd_enable "$@" ;;
+    disable|rm) load_config; cmd_disable "$@" ;;
+    profile) load_config_soft; cmd_profile "$@" ;;
+    up|start) load_config; cmd_up "$@" ;;
+    down|stop) load_config; cmd_down "$@" ;;
+    restart) load_config; cmd_restart "$@" ;;
+    status|ps) load_config; cmd_status "$@" ;;
+    logs) load_config; cmd_logs "$@" ;;
+    update|upgrade) load_config; cmd_update "$@" ;;
+    secrets) load_config; cmd_secrets "$@" ;;
+    backup) load_config; cmd_backup "$@" ;;
+    restore) load_config; cmd_restore "$@" ;;
+    doctor) load_config_soft; cmd_doctor "$@" ;;
+    notify) load_config; cmd_notify "$@" ;;
+    tunnel) load_config; cmd_tunnel "$@" ;;
+    expose) load_config; cmd_expose "$@" ;;
+    unexpose) load_config; cmd_unexpose "$@" ;;
+    ts-serve) load_config; cmd_ts_serve "$@" ;;
+    node) load_config; cmd_node "$@" ;;
+    homepage) load_config; cmd_homepage "$@" ;;
+    *) die "Commande inconnue : $cmd (voir homelab help)" ;;
+  esac
+}
+
+main "$@"

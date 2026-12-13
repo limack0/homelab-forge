@@ -1,0 +1,24 @@
+# Généré pour homelab-forge — ne modifie pas ici : crée compose.override.yml dans le dossier du service.
+services:
+  syncthing:
+    image: lscr.io/linuxserver/syncthing:latest
+    container_name: hl-syncthing
+    restart: unless-stopped
+    hostname: ${HL_HOSTNAME}
+    ports:
+      - "${HL_BIND_IP}:${HL_PORT}:8384"
+      - "${HL_BIND_IP}:22000:22000/tcp"
+      - "${HL_BIND_IP}:22000:22000/udp"
+      - "${HL_BIND_IP}:21027:21027/udp"
+    environment:
+      PUID: ${PUID}
+      PGID: ${PGID}
+      TZ: ${TZ}
+    volumes:
+      - ${HL_DATA}:/config
+      - ${SYNC_DIR}:/data
+
+networks:
+  default:
+    name: ${HL_NETWORK}
+    external: true

@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: ShellCheck
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck
+          shellcheck -x -S warning homelab install.sh lib/*.sh tests/*.sh scripts/*.sh services/*/hook.sh
+      - name: docs/SERVICES.md à jour
+        run: |
+          scripts/gen-services-doc.sh
+          git diff --exit-code docs/SERVICES.md || { echo "Lance scripts/gen-services-doc.sh et commite le résultat"; exit 1; }
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tests de la CLI
+        run: tests/cli.sh
+      - name: Validation du catalogue (docker compose config)
+        run: tests/validate-services.sh
+
+  bootstrap:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        image: ["ubuntu:24.04", "ubuntu:22.04", "debian:12"]
+    container: ${{ matrix.image }}
+    steps:
+      - name: Prérequis
+        run: apt-get update -qq && apt-get install -y -qq sudo curl git iproute2 procps
+      - uses: actions/checkout@v4
+      - name: Bootstrap (dry-run complet + paquets réels)
+        run: |
+          export HL_ROOT=/tmp/hl NO_COLOR=1
+          ./homelab --yes init --bind lan --swap 0 --no-tailscale --profile minimal
+          ./homelab --dry-run bootstrap
+          ./homelab --yes bootstrap --only packages,unattended
+          command -v jq htop rsync
+
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cycle de vie réel (enable → status → backup → restore → purge)
+        run: |
+          export HL_ROOT=/tmp/hl NO_COLOR=1 HL_YES=1
+          ./homelab init --bind local --swap 0 --no-tailscale --profile minimal
+          ./homelab enable it-tools uptime-kuma homepage
+          sleep 10
+          ./homelab status
+          curl -fsS -o /dev/null http://127.0.0.1:8086
+          curl -fsS -o /dev/null http://127.0.0.1:3010
+          ./homelab doctor || true
+          ./homelab backup
+          ./homelab restore uptime-kuma "$(ls /tmp/hl/backups/uptime-kuma/*.tar.gz | head -1)"
+          ./homelab disable --purge it-tools uptime-kuma homepage

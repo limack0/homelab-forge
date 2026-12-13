@@ -1,0 +1,12 @@
+name: Bug
+description: Quelque chose ne fonctionne pas
+labels: [bug]
+body:
+  - type: textarea
+    attributes: { label: "Commande lancée et sortie", description: "Relance avec --verbose si possible (masque tes secrets)" }
+    validations: { required: true }
+  - type: input
+    attributes: { label: "Distribution et version", placeholder: "Ubuntu 24.04" }
+    validations: { required: true }
+  - type: input
+    attributes: { label: "Version de homelab-forge", description: "homelab version" }

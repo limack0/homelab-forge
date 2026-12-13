@@ -1,0 +1,15 @@
+# Généré pour homelab-forge — ne modifie pas ici : crée compose.override.yml dans le dossier du service.
+services:
+  actual:
+    image: actualbudget/actual-server:latest
+    container_name: hl-actual
+    restart: unless-stopped
+    ports:
+      - "${HL_BIND_IP}:${HL_PORT}:5006"
+    volumes:
+      - ${HL_DATA}:/data
+
+networks:
+  default:
+    name: ${HL_NETWORK}
+    external: true

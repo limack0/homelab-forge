@@ -1,0 +1,3 @@
+# IA locale : Ollama + Open WebUI (prévoir 8 Go de RAM minimum, idéalement un GPU)
+ollama
+open-webui

@@ -1,0 +1,23 @@
+# Généré pour homelab-forge — ne modifie pas ici : crée compose.override.yml dans le dossier du service.
+services:
+  diun:
+    image: crazymax/diun:latest
+    container_name: hl-diun
+    restart: unless-stopped
+    command: serve
+    environment:
+      TZ: ${TZ}
+      DIUN_WATCH_SCHEDULE: ${DIUN_SCHEDULE}
+      DIUN_WATCH_WORKERS: "10"
+      DIUN_PROVIDERS_DOCKER: "true"
+      DIUN_PROVIDERS_DOCKER_WATCHBYDEFAULT: "true"
+      DIUN_NOTIF_TELEGRAM_TOKEN: ${DIUN_TG_TOKEN}
+      DIUN_NOTIF_TELEGRAM_CHATIDS: ${DIUN_TG_CHAT}
+    volumes:
+      - ${HL_DATA}:/data
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+
+networks:
+  default:
+    name: ${HL_NETWORK}
+    external: true

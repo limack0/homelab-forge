@@ -1,0 +1,25 @@
+# Le homelab complet de référence (≈ celui de l'auteur) : admin, monitoring, productivité, dev, fichiers
+portainer
+homepage
+uptime-kuma
+dozzle
+prometheus
+node-exporter
+cadvisor
+grafana
+diun
+vaultwarden
+paperless
+nextcloud
+immich
+n8n
+stirling-pdf
+gitea
+code-server
+ttyd
+jupyter
+jellyfin
+syncthing
+filebrowser
+searxng
+ntfy
