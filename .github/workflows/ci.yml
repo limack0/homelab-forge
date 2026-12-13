@@ -9,7 +9,7 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: ShellCheck
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck
@@ -22,7 +22,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Tests de la CLI
         run: tests/cli.sh
       - name: Validation du catalogue (docker compose config)
@@ -37,7 +37,7 @@ jobs:
     steps:
       - name: Prérequis
         run: apt-get update -qq && apt-get install -y -qq sudo curl git iproute2 procps
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Bootstrap (dry-run complet + paquets réels)
         run: |
           export HL_ROOT=/tmp/hl NO_COLOR=1
@@ -49,7 +49,7 @@ jobs:
   smoke:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Cycle de vie réel (enable → status → backup → restore → purge)
         run: |
           export HL_ROOT=/tmp/hl NO_COLOR=1 HL_YES=1
