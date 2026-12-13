@@ -3,7 +3,7 @@
 # https://github.com/limack0/homelab-forge  —  Licence MIT
 set -Eeuo pipefail
 
-HL_VERSION="1.1.0"
+HL_VERSION="1.1.1"
 
 # Résout le dossier du dépôt même via un lien symbolique (/usr/local/bin/homelab).
 _src="${BASH_SOURCE[0]}"
