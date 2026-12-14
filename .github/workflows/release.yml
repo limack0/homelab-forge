@@ -70,4 +70,8 @@ jobs:
           homelab version | grep -q "${GITHUB_REF_NAME#v}"
           homelab --yes --dry-run wizard 2>&1 | grep -q "Commandes équivalentes"
           bash /opt/homelab-forge/install.sh --uninstall
-          ! command -v homelab
+          # Test direct des fichiers : sous sh (dash), `command -v` renvoie le chemin
+          # mis en cache même une fois le fichier supprimé, et `! …` échappe à `set -e`.
+          for f in /usr/local/bin/homelab /etc/bash_completion.d/homelab /opt/homelab-forge; do
+            if [ -e "$f" ] || [ -L "$f" ]; then echo "reste après désinstallation : $f" >&2; exit 1; fi
+          done
